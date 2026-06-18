@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AI Tools Analytics Dashboard · 2024</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #ffffff;
+      --bg2: #f5f5f4;
+      --card: #ffffff;
+      --border: rgba(0,0,0,0.09);
+      --text: #1a1917;
+      --text2: #5f5e5a;
+      --text3: #888780;
+      --success: #1D9E75;
+      --accent: #7F77DD;
+      --grid: rgba(0,0,0,0.06);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #1a1917;
+        --bg2: #252422;
+        --card: #1f1e1c;
+        --border: rgba(255,255,255,0.09);
+        --text: #f0ede8;
+        --text2: #b4b2a9;
+        --text3: #888780;
+        --grid: rgba(255,255,255,0.07);
+      }
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 0 1rem 3rem;
+    }
+
+    .container { max-width: 920px; margin: 0 auto; }
+
+    /* Header */
+    .header { padding: 2.5rem 0 1.5rem; }
+    .header-eyebrow {
+      font-size: 11px; letter-spacing: .08em; text-transform: uppercase;
+      color: var(--text3); margin-bottom: 8px;
+    }
+    .header-title { font-size: 26px; font-weight: 600; color: var(--text); margin-bottom: 6px; }
+    .header-sub { font-size: 15px; color: var(--text2); }
+
+    /* Filter buttons */
+    .filter-bar { display: flex; gap: 8px; margin-bottom: 1.75rem; flex-wrap: wrap; }
+    .f-btn {
+      padding: 6px 16px; border-radius: 20px;
+      border: 1px solid var(--border);
+      background: transparent; font-size: 13px;
+      cursor: pointer; color: var(--text2);
+      transition: all .15s; font-family: inherit;
+    }
+    .f-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .f-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+    /* Metric cards */
+    .metric-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 1.75rem; }
+    @media (max-width: 600px) { .metric-grid { grid-template-columns: repeat(2, 1fr); } }
+    .mc {
+      background: var(--bg2); border-radius: 12px; padding: 16px 18px;
+      border: 1px solid var(--border);
+    }
+    .mc-label { font-size: 12px; color: var(--text2); margin-bottom: 8px; }
+    .mc-value { font-size: 24px; font-weight: 600; color: var(--text); line-height: 1.1; margin-bottom: 5px; }
+    .mc-sub { font-size: 12px; color: var(--success); }
+
+    /* Chart cards */
+    .chart-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 1.5rem;
+    }
+    .chart-title { font-size: 15px; font-weight: 600; color: var(--text); margin-bottom: 3px; }
+    .chart-sub { font-size: 12px; color: var(--text2); margin-bottom: 16px; }
+
+    /* Two columns */
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+    @media (max-width: 620px) { .two-col { grid-template-columns: 1fr; } }
+
+    /* Spacer */
+    .mt { margin-bottom: 14px; }
+
+    /* Legend */
+    .legend-row { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 14px; }
+    .li { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--text2); }
+    .ld { width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; }
+
+    /* Footer */
+    .footer {
+      text-align: center; margin-top: 2rem; padding-top: 1.5rem;
+      border-top: 1px solid var(--border);
+      font-size: 12px; color: var(--text3);
+      line-height: 1.8;
+    }
+    .footer strong { color: var(--text2); font-weight: 500; }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <div class="header">
+    <p class="header-eyebrow">Data Analysis Project · 2024</p>
+    <h1 class="header-title">AI Tools Analytics Dashboard</h1>
+    <p class="header-sub">Tracking adoption, growth & satisfaction across major AI platforms</p>
+  </div>
+
+  <div class="filter-bar">
+    <button class="f-btn active" onclick="setFilter('all',this)">All Tools</button>
+    <button class="f-btn" onclick="setFilter('text',this)">Text AI</button>
+    <button class="f-btn" onclick="setFilter('image',this)">Image AI</button>
+    <button class="f-btn" onclick="setFilter('video',this)">Video AI</button>
+  </div>
+
+  <div class="metric-grid">
+    <div class="mc"><p class="mc-label">Tools analyzed</p><p class="mc-value" id="m-count">9</p><p class="mc-sub">across 3 categories</p></div>
+    <div class="mc"><p class="mc-label">Avg. monthly users</p><p class="mc-value" id="m-mau">37M</p><p class="mc-sub">↑ per platform</p></div>
+    <div class="mc"><p class="mc-label">Avg. satisfaction</p><p class="mc-value" id="m-sat">4.2 / 5</p><p class="mc-sub">↑ 0.3 vs 2023</p></div>
+    <div class="mc"><p class="mc-label">Avg. growth rate</p><p class="mc-value" id="m-growth">37%</p><p class="mc-sub">year-over-year</p></div>
+  </div>
+
+  <div class="two-col">
+    <div class="chart-card">
+      <p class="chart-title">Monthly Active Users</p>
+      <p class="chart-sub">Millions · Jan 2024</p>
+      <div style="position:relative;height:230px"><canvas id="mauChart"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <p class="chart-title">Use Case Distribution</p>
+      <p class="chart-sub">By primary application</p>
+      <div style="position:relative;height:165px"><canvas id="pieChart"></canvas></div>
+      <div class="legend-row" style="margin-top:14px;margin-bottom:0">
+        <span class="li"><span class="ld" style="background:#7F77DD"></span>Content 35%</span>
+        <span class="li"><span class="ld" style="background:#1D9E75"></span>Research 25%</span>
+        <span class="li"><span class="ld" style="background:#378ADD"></span>Coding 20%</span>
+        <span class="li"><span class="ld" style="background:#BA7517"></span>Images 15%</span>
+        <span class="li"><span class="ld" style="background:#888780"></span>Other 5%</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="chart-card mt">
+    <p class="chart-title">Growth Trend · Top 3 Text AI Tools</p>
+    <p class="chart-sub">Monthly active users (millions) · Jan – Jun 2024</p>
+    <div class="legend-row">
+      <span class="li"><span class="ld" style="background:#7F77DD"></span>ChatGPT</span>
+      <span class="li"><span class="ld" style="background:#1D9E75"></span>Claude</span>
+      <span class="li"><span class="ld" style="background:#378ADD"></span>Gemini</span>
+    </div>
+    <div style="position:relative;height:210px"><canvas id="trendChart"></canvas></div>
+  </div>
+
+  <div class="chart-card mt">
+    <p class="chart-title">Satisfaction Score Ranking</p>
+    <p class="chart-sub">User rating out of 5.0</p>
+    <div id="sat-wrapper" style="position:relative;height:300px"><canvas id="satChart"></canvas></div>
+  </div>
+
+  <div class="footer">
+    <strong>AI Tools Analytics Dashboard</strong> · Built with Chart.js<br>
+    Data is illustrative and compiled for educational/portfolio purposes · 2024<br>
+    <strong>Skills demonstrated:</strong> Data Analysis · Data Visualization · Interactive UI · JavaScript
+  </div>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const tools = [
+  { name:'ChatGPT',         cat:'text',  mau:180, sat:4.2, growth:12,  color:'#7F77DD' },
+  { name:'Gemini',          cat:'text',  mau:45,  sat:4.0, growth:28,  color:'#378ADD' },
+  { name:'Claude',          cat:'text',  mau:30,  sat:4.5, growth:45,  color:'#1D9E75' },
+  { name:'Perplexity',      cat:'text',  mau:12,  sat:4.2, growth:65,  color:'#D85A30' },
+  { name:'Midjourney',      cat:'image', mau:20,  sat:4.3, growth:8,   color:'#BA7517' },
+  { name:'DALL·E 3',        cat:'image', mau:15,  sat:3.9, growth:5,   color:'#D4537E' },
+  { name:'Stable Diffusion',cat:'image', mau:18,  sat:4.0, growth:15,  color:'#888780' },
+  { name:'Runway',          cat:'video', mau:8,   sat:4.1, growth:35,  color:'#0F6E56' },
+  { name:'Sora',            cat:'video', mau:5,   sat:4.4, growth:120, color:'#993C1D' },
+];
+
+const trendData = {
+  ChatGPT: [150,158,162,170,176,180],
+  Claude:  [14,18,22,25,28,30],
+  Gemini:  [25,30,35,38,42,45],
+};
+
+let cur = 'all';
+let mauC, pieC, trendC, satC;
+
+const isDark = () => matchMedia('(prefers-color-scheme: dark)').matches;
+const gc = () => isDark() ? 'rgba(255,255,255,0.07)' : 'rgba(0,0,0,0.06)';
+const tc = () => '#888780';
+
+function fil() { return cur==='all' ? tools : tools.filter(t => t.cat===cur); }
+
+function updateMetrics() {
+  const f = fil();
+  document.getElementById('m-count').textContent = f.length;
+  document.getElementById('m-mau').textContent   = Math.round(f.reduce((s,t)=>s+t.mau,0)/f.length)+'M';
+  document.getElementById('m-sat').textContent   = (f.reduce((s,t)=>s+t.sat,0)/f.length).toFixed(1)+' / 5';
+  document.getElementById('m-growth').textContent= Math.round(f.reduce((s,t)=>s+t.growth,0)/f.length)+'%';
+}
+
+function buildMAU() {
+  const f = [...fil()].sort((a,b)=>b.mau-a.mau);
+  if (mauC) mauC.destroy();
+  mauC = new Chart(document.getElementById('mauChart'), {
+    type: 'bar',
+    data: { labels: f.map(t=>t.name), datasets:[{ data:f.map(t=>t.mau), backgroundColor:f.map(t=>t.color), borderRadius:5, borderSkipped:false }] },
+    options: {
+      responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{display:false}, tooltip:{callbacks:{label:c=>c.raw+'M users'}} },
+      scales:{
+        x:{ grid:{display:false}, ticks:{color:tc(),font:{size:10}}, border:{display:false} },
+        y:{ grid:{color:gc()}, ticks:{color:tc(),font:{size:10},callback:v=>v+'M'}, border:{display:false} }
+      }
+    }
+  });
+}
+
+function buildPie() {
+  if (pieC) pieC.destroy();
+  pieC = new Chart(document.getElementById('pieChart'), {
+    type: 'doughnut',
+    data: {
+      labels:['Content','Research','Coding','Images','Other'],
+      datasets:[{ data:[35,25,20,15,5], backgroundColor:['#7F77DD','#1D9E75','#378ADD','#BA7517','#888780'], borderWidth:0, hoverOffset:5 }]
+    },
+    options: { responsive:true, maintainAspectRatio:false, cutout:'65%', plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.label+': '+c.raw+'%'}}} }
+  });
+}
+
+function buildTrend() {
+  if (trendC) trendC.destroy();
+  trendC = new Chart(document.getElementById('trendChart'), {
+    type: 'line',
+    data: {
+      labels:['Jan','Feb','Mar','Apr','May','Jun'],
+      datasets:[
+        { label:'ChatGPT', data:trendData.ChatGPT, borderColor:'#7F77DD', backgroundColor:'rgba(127,119,221,0.08)', tension:.4, fill:true, pointRadius:3, borderWidth:2 },
+        { label:'Claude',  data:trendData.Claude,  borderColor:'#1D9E75', backgroundColor:'rgba(29,158,117,0.08)',  tension:.4, fill:true, pointRadius:3, borderWidth:2 },
+        { label:'Gemini',  data:trendData.Gemini,  borderColor:'#378ADD', backgroundColor:'rgba(55,138,221,0.08)',  tension:.4, fill:true, pointRadius:3, borderWidth:2 },
+      ]
+    },
+    options: {
+      responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{display:false}, tooltip:{callbacks:{label:c=>c.dataset.label+': '+c.raw+'M'}} },
+      scales:{
+        x:{ grid:{color:gc()}, ticks:{color:tc(),font:{size:11}}, border:{display:false} },
+        y:{ grid:{color:gc()}, ticks:{color:tc(),font:{size:11},callback:v=>v+'M'}, border:{display:false} }
+      }
+    }
+  });
+}
+
+function buildSat() {
+  const f = [...fil()].sort((a,b)=>b.sat-a.sat);
+  const h = Math.max(f.length*42+50, 120);
+  document.getElementById('sat-wrapper').style.height = h+'px';
+  if (satC) satC.destroy();
+  satC = new Chart(document.getElementById('satChart'), {
+    type: 'bar',
+    data: { labels:f.map(t=>t.name), datasets:[{ data:f.map(t=>t.sat), backgroundColor:f.map(t=>t.color), borderRadius:5, borderSkipped:false }] },
+    options: {
+      indexAxis:'y', responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{display:false}, tooltip:{callbacks:{label:c=>'Score: '+c.raw.toFixed(1)+' / 5.0'}} },
+      scales:{
+        x:{ min:3.5, max:5, grid:{color:gc()}, ticks:{color:tc(),font:{size:11},callback:v=>v.toFixed(1)}, border:{display:false} },
+        y:{ grid:{display:false}, ticks:{color:tc(),font:{size:11}}, border:{display:false} }
+      }
+    }
+  });
+}
+
+function setFilter(cat, btn) {
+  cur = cat;
+  document.querySelectorAll('.f-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  updateMetrics(); buildMAU(); buildSat();
+}
+
+buildMAU(); buildPie(); buildTrend(); buildSat(); updateMetrics();
+</script>
+</body>
+</html>
